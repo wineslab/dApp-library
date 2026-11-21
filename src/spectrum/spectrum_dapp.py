@@ -230,7 +230,7 @@ class SpectrumSharingDApp(DApp):
     # pick per call.
     RAN_FUNCTION_ID = 2
     TELEMETRY_ID = [1]
-    CONTROL_ID = [1]
+    CONTROL_ID = []
 
     # Spectrum SM (RF=1): sensing-range telemetry + PRB-block / sensing-policy control.
     PRB_CONTROL_RAN_FUNCTION_ID = 1

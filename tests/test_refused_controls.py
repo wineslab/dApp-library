@@ -179,17 +179,24 @@ def test_without_the_setup_lists_nothing_is_guessed():
     assert fake.disabled == []
 
 
-def test_the_spectrum_dapp_keeps_going_when_the_l1_kpm_control_is_refused(monkeypatch):
-    # RF=2 (L1-KPM) refuses control 1 and then accepts the telemetry alone; RF=1 is accepted.
+def test_the_l1_kpm_function_is_subscribed_without_a_control():
+    # RF=2 (L1-KPM) offers no control, so the dApp does not ask for one.
+    assert SpectrumSharingDApp.RAN_FUNCTION_ID == 2
+    assert SpectrumSharingDApp.CONTROL_ID == []
+
+
+def test_the_spectrum_dapp_keeps_going_when_a_spectrum_control_is_refused(monkeypatch):
+    # RF=2 (L1-KPM) is accepted at once. RF=1 (Spectrum) is refused because the RAN lacks the
+    # sensing-policy control (2); the dApp drops it, subscribes again with the PRB-block control (1).
     from dapp.dapp import DApp
     monkeypatch.setattr(DApp, "send_subscription_request", lambda self, *a, **k: True)  # not under test
-    fake = _FakeIface({"cause": CAUSE_UNSUPPORTED_IDENTIFIER, "detail": "unknown control identifier 1"},
-                      verdicts=[False, True, True])
-    d = _dapp(fake, {2: set(), 1: {1, 2}})
+    fake = _FakeIface({"cause": CAUSE_UNSUPPORTED_IDENTIFIER, "detail": "unknown control identifier 2"},
+                      verdicts=[True, False, True])
+    d = _dapp(fake, {2: set(), 1: {1}})
     d.control = False
     assert d.send_subscription_request() is True
-    assert fake.disabled == [(2, 1)]
-    assert (2, [1], []) in fake.subscriptions
+    assert fake.disabled == [(1, 2)]
+    assert fake.subscriptions[-1] == (1, [1], [1])             # the last request has no sensing-policy control
 
 
 if __name__ == "__main__":
