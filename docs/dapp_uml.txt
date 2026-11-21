@@ -110,6 +110,7 @@ class E3LinkLayer {
     -- Enumeration --
     + ZMQ = "zmq"
     + POSIX = "posix"
+    + URING = "uring"
     -- Methods --
     + from_string(link_layer_str: str)
 }

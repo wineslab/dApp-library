@@ -14,7 +14,7 @@ RAN side. Install libe3 once, like any other library (it asks for `sudo`), at th
 same version as the `libe3py` this package pulls in:
 
 ```bash
-git clone --branch 0.6.1 https://github.com/wineslab/libe3 && cd libe3
+git clone --branch 0.7.0 https://github.com/wineslab/libe3 && cd libe3
 ./build_libe3 -I                          # build dependencies, once
 ./build_libe3 --all-encodings --install   # -> /usr/local
 ```
@@ -118,8 +118,8 @@ This dApp implements a spectrum sharing use case discussed in [our paper](https:
 
 **Connection Configuration:**
 
-- `--link` - Specify the link layer to be used. Options: `zmq`, `posix` (default: `zmq`)
-- `--transport` - Specify the transport layer to be used. Options: `ipc`, `tcp`, `sctp` (default: `ipc`; `sctp` is for `posix` only)
+- `--link` - Specify the link layer to be used. Options: `zmq`, `posix`, `uring` (default: `zmq`; `uring` needs a libe3 built with liburing and a kernel that allows io_uring)
+- `--transport` - Specify the transport layer to be used. Options: `ipc`, `tcp`, `sctp` (default: `ipc`; `sctp` is for `posix` and `uring` only)
 
 **Data Collection and Control:**
 

@@ -83,6 +83,9 @@ body:
         - posix + ipc
         - posix + tcp
         - posix + sctp
+        - uring + ipc
+        - uring + tcp
+        - uring + sctp
         - Not applicable
     validations:
       required: true

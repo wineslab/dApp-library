@@ -44,6 +44,21 @@ def test_invalid_config_rejected():
         Libe3Agent(link="zmq", transport="ipc", encoding="morse")
 
 
+def test_uring_is_a_link_layer_when_the_binding_has_it():
+    import libe3py
+
+    from e3interface.e3_transport import E3LinkLayer
+
+    assert E3LinkLayer("uring") is E3LinkLayer.URING
+    links, _, _ = libe3_agent._enum_maps()
+    assert ("uring" in links) == hasattr(libe3py, "E3LinkLayer_URING")
+    if "uring" in links:
+        Libe3Agent(link="uring", transport="ipc", encoding="asn1", dapp_name="TestDApp", log_level=0)
+    else:  # an older libe3: refused by name, nothing else is affected
+        with pytest.raises(ValueError):
+            Libe3Agent(link="uring", transport="ipc", encoding="asn1")
+
+
 def test_event_kind_constants_exposed():
     for name in ("EVENT_INDICATION", "EVENT_XAPP_CONTROL",
                  "EVENT_SUBSCRIPTION_RESPONSE", "EVENT_SETUP_RESPONSE",

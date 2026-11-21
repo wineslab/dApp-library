@@ -90,7 +90,7 @@ class E3Interface:
         """Initialise the interface.
 
         Args:
-            link: link layer ("zmq" or "posix").
+            link: link layer ("zmq", "posix" or "uring").
             transport: transport layer ("ipc", "tcp", "sctp").
             encoding: E3AP wire encoding ("asn1", "json", "protobuf"); must match
                 the gNB E3Configuration.

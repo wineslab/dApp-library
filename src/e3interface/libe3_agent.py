@@ -97,8 +97,11 @@ CAUSE_UNSUPPORTED_IDENTIFIER = 6
 
 def _enum_maps():
     """Build the string->libe3py-enum maps (requires libe3py)."""
+    links = {"zmq": _libe3.E3LinkLayer_ZMQ, "posix": _libe3.E3LinkLayer_POSIX}
+    if hasattr(_libe3, "E3LinkLayer_URING"):  # a libe3 that has the io_uring link
+        links["uring"] = _libe3.E3LinkLayer_URING
     return (
-        {"zmq": _libe3.E3LinkLayer_ZMQ, "posix": _libe3.E3LinkLayer_POSIX},
+        links,
         {"sctp": _libe3.E3TransportLayer_SCTP, "tcp": _libe3.E3TransportLayer_TCP,
          "ipc": _libe3.E3TransportLayer_IPC},
         {"asn1": _libe3.EncodingFormat_ASN1, "json": _libe3.EncodingFormat_JSON,
