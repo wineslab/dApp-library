@@ -17,15 +17,17 @@ from spectrum.e3_l2_sensing_reader import (
 )
 from spectrum.e3_ran_buffers_reader import SlotPointer
 
-_L1_ASN = os.path.join(os.path.dirname(__file__), "..", "src", "spectrum", "defs", "e3sm_oai_l1_kpm.asn")
+_L1_ASN = os.path.join(os.path.dirname(__file__), "..", "src", "spectrum", "defs", "e3sm_layer1.asn")
 
 
 def test_l1_kpm_asn1_roundtrip_valid_symbol_mask():
     c = asn1tools.compile_files(_L1_ASN, codec="per")
     msg = {
-        "iqSamplesRef": {"shmName": b"/e3_ran_buffers", "fhBufferIndex": 1, "fhWriteIndex": 9},
-        "timestamp": 42, "sfn": 10, "slot": 3, "cellId": 0, "nRxAnt": 4,
-        "validSymbolMask": 0x2AAA,
+        "timestamp": 42, "sfn": 10, "slot": 3, "nCells": 1,
+        "cells": [{
+            "cellId": 0, "nRxAnt": 4, "validSymbolMask": 0x2AAA,
+            "iqSamples": {"shmName": b"/e3_ran_buffers", "bufferIndex": 1, "writeIndex": 9},
+        }],
     }
     p = SlotPointer.from_bytes(c.encode("L1KPM-Indication", msg))
     assert p is not None
@@ -36,8 +38,11 @@ def test_l1_kpm_asn1_roundtrip_valid_symbol_mask():
 
 def test_slotpointer_json_valid_symbol_mask():
     payload = json.dumps({
-        "iq_samples": {"shm_name": "/e3_ran_buffers", "fh_buffer_index": 0, "fh_write_index": 3},
-        "sfn": 1, "slot": 2, "cell_id": 0, "n_rx_ant": 4, "valid_symbol_mask": 0x1555,
+        "sfn": 1, "slot": 2, "n_cells": 1,
+        "cells": [{
+            "cell_id": 0, "n_rx_ant": 4, "valid_symbol_mask": 0x1555,
+            "iq_samples": {"shm_name": "/e3_ran_buffers", "fh_buffer_index": 0, "fh_write_index": 3},
+        }],
     }).encode()
     p = SlotPointer.from_bytes(payload)
     assert p is not None and p.fh_write_index == 3 and p.valid_symbol_mask == 0x1555

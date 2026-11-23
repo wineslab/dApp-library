@@ -17,16 +17,20 @@ dApp: magnitude ─► detector (masked adaptive noise floor) ─► PRB blackli
 
 ## Service models (both ASN.1/APER and JSON)
 
-- **RF=2 L1-KPM** — per-slot IQ telemetry. The indication carries an shm
-  reference (`/e3_ran_buffers`, `fhBufferIndex`, `fhWriteIndex`), `sfn`/`slot`,
-  and `validSymbolMask` (14-bit UL-symbol bitmap). IQ layout is
-  `[ant=4][sym=14][prb=273][sc=12]` FP16. See `e3_ran_buffers_reader.py`.
+- **RF=2 L1-KPM** — per-slot IQ telemetry, E3SM-L1-KPM version 1 (the grammar
+  Aerial, the OAI gNB and the E3 Controller send). `sfn`/`slot`/`timestamp` are at
+  the root of the indication and the cell is `cells[0]`: its shm reference
+  (`iqSamples`: `/e3_ran_buffers`, `bufferIndex`, `writeIndex`), `cellId`,
+  `nRxAnt` and `validSymbolMask` (14-bit UL-symbol bitmap). IQ layout is
+  `[ant][sym=14][prb=273][sc=12]` FP16, the rows sized from the region header
+  (200-octet header of Annex A.3, or the 64-octet one of the E3 Controller). See
+  `e3_ran_buffers_reader.py`.
 - **RF=1 Spectrum** — sensing-range telemetry + PRB-block / sensing-policy
   control. The `Spectrum-SensingIndication` references the `/e3_l2_sensing` ring
   (`shmWriteIdx`, `nRanges`); each record is a `(start_symbol, num_symbols,
   rb_start, rb_size)` rectangle. See `e3_l2_sensing_reader.py`.
 
-The ASN.1 grammars (`defs/e3sm_oai_l1_kpm.asn`, `defs/e3sm_spectrum.asn`) are
+The ASN.1 grammars (`defs/e3sm_layer1.asn`, `defs/e3sm_spectrum.asn`) are
 copied **verbatim** from the OAI gNB so the wire stays byte-identical.
 
 ## Sensing window

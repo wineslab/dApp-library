@@ -1663,9 +1663,11 @@ class SpectrumSharingDApp(DApp):
         if full is None:
             return None
 
-        # Slice to this dApp's configured PRB span (first num_prbs PRBs
-        # of the 273-PRB layout) — trailing PRBs are zero-fill from OAI.
-        ant0_full = full[0]                       # [sym][sc_per_slot=3276][2]
+        # Slice to this dApp's configured PRB span (the first num_prbs PRBs of
+        # the row). OAI rows are 273 PRBs wide with zero-filled trailing PRBs;
+        # an E3 Controller row is exactly its radio.nof_prbs wide, so run with
+        # --num-prbs equal to that.
+        ant0_full = full[0]                       # [sym][sc_per_slot][2]
         iq_3d = ant0_full[:, : self.ofdm_symbol_size, :]  # [sym][ofdm_symbol_size][2]
         iq_symbols = [iq_3d[s].reshape(-1).copy() for s in range(iq_3d.shape[0])]
         return iq_symbols, iq_3d, full
